@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: eval-runner
+  namespace: eval-harness
+spec:
+  # Run every 6 hours
+  schedule: "0 */6 * * *"
+  # Keep last 3 successful and 1 failed job for debugging
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  # Don't run a new job if the previous one is still running
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      # Give up after 30 minutes
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app: eval-runner
+          annotations:
+            prometheus.io/scrape: "true"
+            prometheus.io/port: "9091"
+            prometheus.io/path: "/metrics"
+        spec:
+          serviceAccountName: eval-runner
+          nodeSelector:
+            node-role.kubernetes.io/observability: "true"
+          restartPolicy: Never
+          containers:
+            - name: eval-runner
+              image: ghcr.io/knickkennedy/k8s-llm-eval-harness:latest
+              env:
+                - name: OLLAMA_HOST
+                  value: "http://ollama.ollama:11434"
+                - name: OLLAMA_MODEL
+                  value: "mistral"
+                - name: METRICS_PORT
+                  value: "9091"
+                - name: BENCHMARK_DIR
+                  value: "/benchmarks"
+              resources:
+                requests:
+                  memory: "128Mi"
+                  cpu: "100m"
+                limits:
+                  memory: "256Mi"
+                  cpu: "500m"
+              volumeMounts:
+                - name: benchmarks
+                  mountPath: /benchmarks
+          volumes:
+            - name: benchmarks
+              configMap:
+                name: eval-benchmarks
