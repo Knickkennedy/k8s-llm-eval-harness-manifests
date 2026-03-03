@@ -71,6 +71,7 @@ data:
         expected_keywords:
           - "200"
         description: "Basic arithmetic and unit reasoning"
+        max_tokens: 50
 
       - id: reasoning-002
         category: reasoning
@@ -80,6 +81,7 @@ data:
         forbidden_keywords:
           - "10"
         description: "Classic cognitive bias test - answer is 5 cents not 10 cents"
+        max_tokens: 50
 
       - id: reasoning-003
         category: reasoning
@@ -87,6 +89,7 @@ data:
         expected_keywords:
           - "yes"
         description: "Basic syllogistic reasoning"
+        max_tokens: 50
 
       - id: reasoning-004
         category: reasoning
@@ -94,6 +97,7 @@ data:
         expected_keywords:
           - "64"
         description: "Pattern recognition - geometric sequence"
+        max_tokens: 50
 
       - id: reasoning-005
         category: reasoning
@@ -101,6 +105,7 @@ data:
         expected_keywords:
           - "6"
         description: "Multi-step arithmetic reasoning"
+        max_tokens: 50
 
   factuality.yaml: |
     name: factuality
